@@ -45,7 +45,7 @@ jobs:
 
           New-Item -ItemType Directory dist | Out-Null
           $zip = "QuickReader-$version-win-x64.zip"
-          Compress-Archive publish/QuickReader.exe, README.md "dist/$zip"
+          Compress-Archive publish/QuickReader.exe, README.md, README.en.md, LICENSE "dist/$zip"
           $hash = (Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  $zip`n" | Set-Content "dist/$zip.sha256" -NoNewline
       - uses: actions/upload-artifact@v7
@@ -71,7 +71,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
+          NOTES: |
+            **PL:** Quick Reader prowadzi wzrok po tekście na ekranie: podświetla kolejne grupy słów, przyciemnia resztę i sam przewija stronę. Pobierz plik ZIP, rozpakuj go i uruchom `QuickReader.exe`, a potem naciśnij `Ctrl+Alt+R` i zaznacz tekst. Wymaga Windows 10 (2004) lub nowszego, .NET nie jest potrzebny. Program nie jest podpisany cyfrowo, więc Windows może pokazać ostrzeżenie SmartScreen.
+
+            **EN:** Quick Reader guides your eyes through text on the screen: it highlights one group of words after another, dims the rest and scrolls the page by itself. Download the ZIP file, unpack it and run `QuickReader.exe`, then press `Ctrl+Alt+R` and select the text. Requires Windows 10 (2004) or later; .NET is not needed. The interface is in Polish. The app is not digitally signed, so Windows may show a SmartScreen warning.
         run: |
           flags=()
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$TAG" dist/* --verify-tag --title "Quick Reader ${TAG#v}" --generate-notes "${flags[@]}"
+          gh release create "$TAG" dist/* --verify-tag --title "Quick Reader ${TAG#v}" --notes "$NOTES" --generate-notes "${flags[@]}"

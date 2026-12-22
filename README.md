@@ -1,5 +1,7 @@
 # Quick Reader
 
+**Polski** | [English](README.en.md)
+
 Aplikacja dla Windows, która prowadzi wzrok po tekście widocznym na ekranie. Zaznaczasz prostokąt, a program rozpoznaje w nim tekst (OCR), podświetla kolejne grupy słów i przyciemnia resztę. Gdy zbliża się do końca widocznego tekstu, sam przewija stronę kółkiem myszy.
 
 Działa na obrazie z ekranu, więc nie wymaga wtyczek do przeglądarki, czytnika PDF ani edytora.
@@ -12,7 +14,7 @@ Działa na obrazie z ekranu, więc nie wymaga wtyczek do przeglądarki, czytnika
 
 ## Pobieranie
 
-Gotowy program jest na stronie [wydań](https://github.com/AdamSzerszen/quick-reader/releases), gdy pojawi się pierwsze wydanie. Rozpakuj plik ZIP i uruchom `QuickReader.exe`. .NET nie jest potrzebny. Program nie jest podpisany cyfrowo, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie SmartScreen.
+Pobierz plik ZIP ze strony [wydań](https://github.com/AdamSzerszen/quick-reader/releases), rozpakuj go i uruchom `QuickReader.exe`. .NET nie jest potrzebny. Program nie jest podpisany cyfrowo, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie SmartScreen.
 
 ## Uruchomienie ze źródeł
 
@@ -105,3 +107,7 @@ Tag z dopiskiem, na przykład `v1.0.0-beta.1`, tworzy wersję wstępną. Ręczne
 - `src/QuickReader.Core`: układ wierszy, podział na grupy słów, tempo, dopasowanie tekstu po przewinięciu oraz profile i format pliku ustawień
 - `src/QuickReader.App`: aplikacja WPF, czyli zaznaczanie, OCR, nakładka, przewijanie, skróty i okno ustawień
 - `tests/QuickReader.Core.Tests`: testy logiki z `QuickReader.Core`
+
+## Licencja
+
+[MIT](LICENSE)
