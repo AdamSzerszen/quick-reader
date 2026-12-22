@@ -47,7 +47,7 @@ jobs:
           $zip = "QuickReader-$version-win-x64.zip"
           Compress-Archive publish/QuickReader.exe, README.md "dist/$zip"
           $hash = (Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLower()
-          "$hash  $zip" | Set-Content "dist/$zip.sha256"
+          "$hash  $zip`n" | Set-Content "dist/$zip.sha256" -NoNewline
       - uses: actions/upload-artifact@v7
         with:
           name: QuickReader
