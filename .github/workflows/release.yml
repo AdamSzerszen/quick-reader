@@ -1,0 +1,77 @@
+name: Release
+
+# Tag vX.Y.Z publikuje wydanie. Uruchomienie ręczne to próba: buduje paczkę, ale niczego nie publikuje.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/QuickReader.Core.Tests -c Release
+
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build package
+        shell: pwsh
+        run: |
+          $version = "0.0.0-dev"
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+            if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+              throw "Tag '$env:GITHUB_REF_NAME' nie ma postaci vX.Y.Z"
+            }
+          }
+          dotnet publish src/QuickReader.App -c Release -r win-x64 --self-contained -o publish `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:DebugType=none "-p:Version=$version"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          New-Item -ItemType Directory dist | Out-Null
+          $zip = "QuickReader-$version-win-x64.zip"
+          Compress-Archive publish/QuickReader.exe, README.md "dist/$zip"
+          $hash = (Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Set-Content "dist/$zip.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: QuickReader
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: [test, package]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: QuickReader
+          path: dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=()
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* --verify-tag --title "Quick Reader ${TAG#v}" --generate-notes "${flags[@]}"

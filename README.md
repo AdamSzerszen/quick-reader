@@ -7,10 +7,14 @@ Działa na obrazie z ekranu, więc nie wymaga wtyczek do przeglądarki, czytnika
 ## Wymagania
 
 - Windows 10 w wersji 2004 lub nowszej albo Windows 11
-- .NET 10 SDK
+- .NET 10 SDK, tylko do uruchamiania ze źródeł
 - co najmniej jeden język z obsługą OCR zainstalowany w Windows, najlepiej język czytanych tekstów
 
-## Uruchomienie
+## Pobieranie
+
+Gotowy program jest na stronie [wydań](https://github.com/AdamSzerszen/quick-reader/releases), gdy pojawi się pierwsze wydanie. Rozpakuj plik ZIP i uruchom `QuickReader.exe`. .NET nie jest potrzebny. Program nie jest podpisany cyfrowo, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie SmartScreen.
+
+## Uruchomienie ze źródeł
 
 ```
 dotnet run --project src/QuickReader.App
@@ -84,6 +88,17 @@ dotnet run --project src/QuickReader.App -- --read x,y,w,h log.txt [tempo]
 ```
 dotnet test
 ```
+
+## Wydania
+
+Wypchnięcie tagu w postaci `vX.Y.Z` uruchamia testy, buduje program i publikuje wydanie z plikiem ZIP oraz sumą SHA-256:
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Tag z dopiskiem, na przykład `v1.0.0-beta.1`, tworzy wersję wstępną. Ręczne uruchomienie workflow **Release** tylko buduje paczkę, bez publikowania.
 
 ## Struktura projektu
 
