@@ -11,22 +11,30 @@ namespace QuickReader.App;
 /// <summary>Okno ustawień. Pracuje na kopii: nic nie zmienia się w programie aż do „Zapisz”.</summary>
 public partial class SettingsWindow : Window
 {
-    private static readonly KeyValuePair<HighlightStyle, string>[] Styles =
+    private static KeyValuePair<HighlightStyle, string>[] Styles =>
     [
-        new(HighlightStyle.Window, "Okienko"),
-        new(HighlightStyle.Marker, "Zakreślacz"),
-        new(HighlightStyle.Underline, "Podkreślenie"),
-        new(HighlightStyle.Frame, "Ramka"),
+        new(HighlightStyle.Window, Texts.StyleWindow),
+        new(HighlightStyle.Marker, Texts.StyleMarker),
+        new(HighlightStyle.Underline, Texts.StyleUnderline),
+        new(HighlightStyle.Frame, Texts.StyleFrame),
     ];
 
-    private static readonly KeyValuePair<string, string>[] Presets =
+    private static KeyValuePair<string, string>[] Presets =>
     [
-        new(ReadingProfile.DefaultColor, "Żółty"),
-        new("#FFA040", "Pomarańczowy"),
-        new("#7ED957", "Zielony"),
-        new("#4FC3F7", "Niebieski"),
-        new("#B388FF", "Fioletowy"),
-        new("#FF80AB", "Różowy"),
+        new(ReadingProfile.DefaultColor, Texts.Yellow),
+        new("#FFA040", Texts.Orange),
+        new("#7ED957", Texts.Green),
+        new("#4FC3F7", Texts.Blue),
+        new("#B388FF", Texts.Purple),
+        new("#FF80AB", Texts.Pink),
+    ];
+
+    /// <summary>Nazwy języków zawsze we własnym języku, żeby każdy znalazł swój.</summary>
+    private static KeyValuePair<AppLanguage, string>[] Languages =>
+    [
+        new(AppLanguage.System, Texts.LanguageSystem),
+        new(AppLanguage.Polish, "Polski"),
+        new(AppLanguage.English, "English"),
     ];
 
     private readonly AppSettings _settings;
@@ -60,6 +68,8 @@ public partial class SettingsWindow : Window
         SetRange(ZoomSlider, ReadingProfile.MinZoom, ReadingProfile.MaxZoom);
         NameBox.MaxLength = ReadingProfile.MaxNameLength;
         StyleBox.ItemsSource = Styles;
+        LanguageBox.ItemsSource = Languages;
+        LanguageBox.SelectedValue = _settings.Language;
         Swatches.ItemsSource = Presets;
         FontBox.ItemsSource = _fonts = ListFonts(_settings.Profiles);
 
@@ -96,7 +106,7 @@ public partial class SettingsWindow : Window
     private void OnNewProfile(object sender, RoutedEventArgs e)
     {
         string wanted = Selected.Name.Trim();
-        if (wanted.Length == 0) wanted = ReadingProfile.DefaultName;
+        if (wanted.Length == 0) wanted = Texts.DefaultProfile;
         var draft = new ProfileDraft(Selected.Profile with { Name = AppSettings.UniqueName(wanted, _drafts.Select(d => d.Name)) });
         _drafts.Add(draft);
         ProfileBox.SelectedItem = draft;
@@ -195,19 +205,19 @@ public partial class SettingsWindow : Window
         {
             if (draft.Name.Trim().Length == 0)
             {
-                ShowError(draft, NameBox, "Podaj nazwę profilu.");
+                ShowError(draft, NameBox, Texts.NameRequired);
                 return;
             }
             if (_drafts.Any(d => d != draft && AppSettings.SameName(d.Name, draft.Name)))
             {
                 // Wskazujemy wybrany profil, jeśli to on powtarza nazwę.
                 ShowError(AppSettings.SameName(Selected.Name, draft.Name) ? Selected : draft, NameBox,
-                    $"Nazwa „{draft.Name.Trim()}” się powtarza. Każdy profil musi mieć inną.");
+                    Texts.NameRepeated(draft.Name.Trim()));
                 return;
             }
             if (draft.Profile.Style != HighlightStyle.Window && !HasValidColor(draft.Profile))
             {
-                ShowError(draft, ColorBox, "Kolor podaj jako # i sześć cyfr szesnastkowych, na przykład #FFD54A.");
+                ShowError(draft, ColorBox, Texts.BadColor);
                 return;
             }
         }
@@ -216,6 +226,7 @@ public partial class SettingsWindow : Window
         {
             HotkeyModifiers = (int)_hotkeyModifiers,
             HotkeyKey = (int)_hotkeyKey,
+            Language = (AppLanguage)LanguageBox.SelectedValue,
             Profiles = _drafts.Select(d => d.Profile).ToList(),
             ActiveProfile = Selected.Name,
         }).Normalized());
@@ -254,8 +265,8 @@ public partial class SettingsWindow : Window
             .Except(installed, StringComparer.OrdinalIgnoreCase);
         return
         [
-            new("", "Oryginalna (z ekranu)", false),
-            .. missing.Select(name => new FontChoice(name, $"{name} (brak w systemie)", false)),
+            new("", Texts.OriginalFont, false),
+            .. missing.Select(name => new FontChoice(name, Texts.MissingFont(name), false)),
             .. installed.Select(name => new FontChoice(name, name, true)),
         ];
     }

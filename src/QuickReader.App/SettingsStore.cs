@@ -46,6 +46,6 @@ public sealed class SettingsStore
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        return new AppSettings();
+        return new AppSettings { Profiles = [new ReadingProfile { Name = Texts.DefaultProfile }] }.Normalized();
     }
 }

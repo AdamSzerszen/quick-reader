@@ -42,11 +42,11 @@ public sealed class ReadingSession(PixelRect region, SettingsStore settings, Hot
         {
             _overlay.Show();
             if (!_overlay.IsExcludedFromCapture)
-                throw new InvalidOperationException("System nie pozwala ukryć nakładki przed OCR (wymagany Windows 10 w wersji 2004 lub nowszy).");
+                throw new InvalidOperationException(Texts.CannotHideOverlay);
             UpdateStatus();
             await ReadAsync(ct);
         }
-        catch (OperationCanceledException) { log("# przerwane przez użytkownika"); }
+        catch (OperationCanceledException) { log("# stopped by user"); }
         finally
         {
             foreach (var key in keys) key?.Dispose();
@@ -59,21 +59,21 @@ public sealed class ReadingSession(PixelRect region, SettingsStore settings, Hot
 
     private async Task ReadAsync(CancellationToken ct)
     {
-        _overlay.ShowNotice("Rozpoznaję tekst…");
+        _overlay.ShowNotice(Texts.Recognizing);
         _scroller.ParkCursor();
         await Task.Delay(150, ct); // okno wyboru i podświetlenie pod kursorem muszą zniknąć ze zrzutu
         _frame = ScreenCapture.Grab(region);
         _lines = await ocr.ReadLinesAsync(_frame);
         if (_lines.Count == 0)
         {
-            await NoticeAsync("Nie znalazłem tekstu w tym obszarze", ct);
+            await NoticeAsync(Texts.NoText, ct);
             return;
         }
         if (Native.IsBlockedByElevation(region.X + region.Width / 2, region.Y + region.Height / 2))
         {
             _blocked = true;
             _canScroll = false;
-            await NoticeAsync("To okno działa jako administrator: przeczytam tylko widoczny tekst", ct);
+            await NoticeAsync(Texts.Elevated, ct);
         }
         for (int i = 3; i > 0; i--)
         {
@@ -87,8 +87,8 @@ public sealed class ReadingSession(PixelRect region, SettingsStore settings, Hot
             if (_next >= _lines.Count) break;
             await ReadLineAsync(ct);
         }
-        log("# koniec tekstu");
-        await NoticeAsync("Koniec tekstu", ct);
+        log("# end of text");
+        await NoticeAsync(Texts.EndOfText, ct);
     }
 
     private bool NeedsScroll =>
@@ -220,12 +220,12 @@ public sealed class ReadingSession(PixelRect region, SettingsStore settings, Hot
         var clock = Stopwatch.StartNew();
         if (await _scroller.ScrollAsync(_scroller.UnitsFor(distance), ct) is not { } moved)
         {
-            log("# strona się nie przesuwa");
+            log("# page does not move");
             return false;
         }
         long scrolled = clock.ElapsedMilliseconds;
         double? shift = await AdoptAsync(moved.Frame, ct);
-        log($"# przewinięcie {moved.Units}: {shift?.ToString("0") ?? "brak wspólnego tekstu"} px, {scrolled} ms + OCR {clock.ElapsedMilliseconds - scrolled} ms");
+        log($"# scroll {moved.Units}: {shift?.ToString("0") ?? "no common text"} px, {scrolled} ms + OCR {clock.ElapsedMilliseconds - scrolled} ms");
 
         if (shift is { } s)
         {
@@ -261,6 +261,5 @@ public sealed class ReadingSession(PixelRect region, SettingsStore settings, Hot
         UpdateStatus();
     }
 
-    private void UpdateStatus() => _overlay.ShowStatus(
-        $"{(_paused ? "Pauza  ·  " : "")}{_profileName}  ·  {_wpm} słów/min  ·  ↑↓ tempo  ·  Spacja: {(_paused ? "czytaj" : "pauza")}  ·  Esc: koniec");
+    private void UpdateStatus() => _overlay.ShowStatus(Texts.Status(_paused, _profileName, _wpm));
 }

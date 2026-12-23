@@ -21,6 +21,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         _hotkeys = new HotkeyService();
+        Texts.Use(_settings.Current.Language);
 
         // Tryby diagnostyczne: bez zasobnika, kończą program po wykonaniu zadania.
         if (e.Args is ["--probe", var probeRegion, var image])
@@ -42,15 +43,15 @@ public partial class App : Application
         _singleInstance = new Mutex(true, "QuickReader.SingleInstance", out bool first);
         if (!first)
         {
-            MessageBox.Show("Quick Reader już działa. Znajdziesz go w zasobniku systemowym.", "Quick Reader");
+            MessageBox.Show(Texts.AlreadyRunning, "Quick Reader");
             Shutdown();
             return;
         }
 
         _tray = new TrayIcon(StartReading, OpenSettings, Shutdown, () => _settings.Current, ChooseProfile);
         _tray.Notify(RegisterReadHotkey()
-            ? $"Naciśnij {CurrentHotkey} i zaznacz tekst. Ustawienia: dwuklik ikony w zasobniku."
-            : $"Skrót {CurrentHotkey} jest zajęty przez inny program. Zmień go w ustawieniach.");
+            ? Texts.Ready(CurrentHotkey)
+            : Texts.HotkeyTakenAtStart(CurrentHotkey));
     }
 
     private string CurrentHotkey =>
@@ -58,10 +59,8 @@ public partial class App : Application
 
     private void ChooseProfile(string name)
     {
-        if (!_settings.Save(_settings.Current with { ActiveProfile = name })) _tray?.Notify(NotSaved);
+        if (!_settings.Save(_settings.Current with { ActiveProfile = name })) _tray?.Notify(Texts.NotSaved);
     }
-
-    private const string NotSaved = "Nie udało się zapisać pliku ustawień. Zmiany działają do zamknięcia programu.";
 
     private bool RegisterReadHotkey()
     {
@@ -86,7 +85,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            _tray?.Notify($"Czytanie przerwane: {ex.Message}");
+            _tray?.Notify(Texts.ReadingStopped(ex.Message));
         }
         finally
         {
@@ -120,12 +119,13 @@ public partial class App : Application
         bool saved = _settings.Save(updated);
         if (RegisterReadHotkey())
         {
-            if (!saved) _tray?.Notify(NotSaved);
+            Texts.Use(_settings.Current.Language);
+            if (!saved) _tray?.Notify(Texts.NotSaved);
             return null;
         }
         string taken = CurrentHotkey;
         _settings.Save(previous); // skrót wróci, gdy okno ustawień straci fokus
-        return $"Skrót {taken} jest zajęty przez inny program. Wybierz inny.";
+        return Texts.HotkeyTaken(taken);
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -9,11 +9,6 @@ namespace QuickReader.App;
 /// <summary>Żywy podgląd profilu na przykładowym tekście, w prawdziwym tempie czytania.</summary>
 public sealed class PreviewPanel : FrameworkElement
 {
-    private const string Sample =
-        "Wprawny czytelnik nie śledzi pojedynczych liter, lecz obejmuje wzrokiem całe grupy słów. " +
-        "Podświetlenie prowadzi oczy przez tekst w równym tempie, więc rzadziej wracasz do tego, co już za tobą. " +
-        "Zacznij spokojnie, a gdy poczujesz się pewnie, zwiększ prędkość o jeden krok. " +
-        "Zrozumienie jest ważniejsze niż sam wynik.";
     private const double FontSize = 17, LineSpacing = 30, SideMargin = 24;
     private static readonly Typeface Face = new("Segoe UI");
 
@@ -87,7 +82,7 @@ public sealed class PreviewPanel : FrameworkElement
         if (width <= 0) return;
 
         var rows = new List<List<string>> { new() };
-        foreach (string word in Sample.Split(' '))
+        foreach (string word in Texts.PreviewSample.Split(' '))
         {
             if (rows[^1].Count > 0 && Measure(string.Join(' ', rows[^1].Append(word))).Width > width) rows.Add([]);
             rows[^1].Add(word);

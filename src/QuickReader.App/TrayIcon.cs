@@ -8,22 +8,32 @@ public sealed class TrayIcon : IDisposable
 {
     private readonly WinForms.NotifyIcon _icon;
 
-    private readonly WinForms.ToolStripMenuItem _profiles = new("Profil");
+    private readonly WinForms.ToolStripMenuItem _profiles = new();
 
     public TrayIcon(Action read, Action settings, Action exit, Func<AppSettings> current, Action<string> chooseProfile)
     {
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add("Czytaj zaznaczony obszar", null, (_, _) => read());
+        var start = menu.Items.Add("", null, (_, _) => read());
         menu.Items.Add(_profiles);
-        var open = menu.Items.Add("Ustawienia…", null, (_, _) => settings());
+        var open = menu.Items.Add("", null, (_, _) => settings());
         open.Font = new Font(open.Font, FontStyle.Bold); // domyślne działanie dwukliku
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add("Zakończ", null, (_, _) => exit());
-        menu.Opening += (_, _) => FillProfiles(current(), chooseProfile);
-        FillProfiles(current(), chooseProfile);
+        var quit = menu.Items.Add("", null, (_, _) => exit());
+        menu.Opening += (_, _) => Fill();
+        Fill();
 
         _icon = new WinForms.NotifyIcon { Icon = Draw(), Text = "Quick Reader", ContextMenuStrip = menu, Visible = true };
         _icon.DoubleClick += (_, _) => settings();
+
+        // Przy każdym otwarciu od nowa, bo profile i język mogły się zmienić.
+        void Fill()
+        {
+            start.Text = Texts.MenuRead;
+            _profiles.Text = Texts.MenuProfile;
+            open.Text = Texts.MenuSettings;
+            quit.Text = Texts.MenuExit;
+            FillProfiles(current(), chooseProfile);
+        }
     }
 
     private void FillProfiles(AppSettings settings, Action<string> choose)
@@ -32,7 +42,7 @@ public sealed class TrayIcon : IDisposable
         foreach (var profile in settings.Profiles)
         {
             // Podwojony & to zwykły znak, a nie skrót menu.
-            var item = new WinForms.ToolStripMenuItem($"{profile.Name.Replace("&", "&&")}  ({profile.WordsPerMinute} słów/min)")
+            var item = new WinForms.ToolStripMenuItem($"{profile.Name.Replace("&", "&&")}  ({Texts.Speed(profile.WordsPerMinute)})")
             {
                 Checked = profile.Name == settings.ActiveProfile,
             };

@@ -10,7 +10,7 @@ public sealed class OcrService
     private readonly OcrEngine _engine =
         OcrEngine.TryCreateFromUserProfileLanguages()
         ?? OcrEngine.AvailableRecognizerLanguages.Select(OcrEngine.TryCreateFromLanguage).FirstOrDefault(e => e is not null)
-        ?? throw new InvalidOperationException("W systemie Windows nie ma zainstalowanego żadnego języka OCR.");
+        ?? throw new InvalidOperationException(Texts.NoOcrLanguage);
 
     public async Task<IReadOnlyList<TextLine>> ReadLinesAsync(Frame frame)
     {

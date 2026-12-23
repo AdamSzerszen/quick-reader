@@ -74,7 +74,7 @@ public sealed class SelectionWindow : ScreenLayer
         if (_anchor is null)
         {
             dc.DrawRectangle(Dim, null, screen);
-            DrawPill(dc, "Zaznacz obszar do czytania (jedną kolumnę)  ·  Esc: anuluj", new Point(screen.Width / 2, 60), 16);
+            DrawPill(dc, Texts.SelectArea, new Point(screen.Width / 2, 60), 16);
             return;
         }
         var r = Selected();
