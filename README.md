@@ -62,7 +62,7 @@ Profil obejmuje:
 
 Oryginalny wygląd jest powiększany jak obraz. Po wybraniu innej czcionki program pokazuje tekst rozpoznany przez OCR, więc mogą pojawić się w nim literówki.
 
-Skrót klawiszowy jest wspólny dla wszystkich profili. Tempo zmienione strzałkami w czasie czytania zapisuje się w aktywnym profilu.
+Skrót klawiszowy i język programu są wspólne dla wszystkich profili. Język to polski lub angielski. Ustawienie **Systemowy** wybiera polski na polskim Windows, a w pozostałych angielski. Tempo zmienione strzałkami w czasie czytania zapisuje się w aktywnym profilu.
 
 Ustawienia są zapisane w pliku `%AppData%\QuickReader\settings.json`.
 

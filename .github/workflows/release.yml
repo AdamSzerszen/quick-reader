@@ -74,7 +74,7 @@ jobs:
           NOTES: |
             **PL:** Quick Reader prowadzi wzrok po tekście na ekranie: podświetla kolejne grupy słów, przyciemnia resztę i sam przewija stronę. Pobierz plik ZIP, rozpakuj go i uruchom `QuickReader.exe`, a potem naciśnij `Ctrl+Alt+R` i zaznacz tekst. Wymaga Windows 10 (2004) lub nowszego, .NET nie jest potrzebny. Program nie jest podpisany cyfrowo, więc Windows może pokazać ostrzeżenie SmartScreen.
 
-            **EN:** Quick Reader guides your eyes through text on the screen: it highlights one group of words after another, dims the rest and scrolls the page by itself. Download the ZIP file, unpack it and run `QuickReader.exe`, then press `Ctrl+Alt+R` and select the text. Requires Windows 10 (2004) or later; .NET is not needed. The interface is in Polish. The app is not digitally signed, so Windows may show a SmartScreen warning.
+            **EN:** Quick Reader guides your eyes through text on the screen: it highlights one group of words after another, dims the rest and scrolls the page by itself. Download the ZIP file, unpack it and run `QuickReader.exe`, then press `Ctrl+Alt+R` and select the text. Requires Windows 10 (2004) or later; .NET is not needed. The interface is available in English and Polish. The app is not digitally signed, so Windows may show a SmartScreen warning.
         run: |
           flags=()
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi

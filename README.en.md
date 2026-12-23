@@ -6,7 +6,7 @@ A Windows app that guides your eyes through text on the screen. You select a rec
 
 It works on the screen image, so it needs no plugins for your browser, PDF reader or editor.
 
-The app's interface is currently in Polish only. This page gives the Polish labels where you need them.
+The interface is available in English and Polish.
 
 ## Requirements
 
@@ -45,9 +45,9 @@ The mouse cursor can be anywhere. If it is outside the selected area when the pa
 
 ## Settings
 
-Double-click the tray icon or choose **Ustawienia…** (Settings) from its menu. The window previews your changes as you make them.
+Double-click the tray icon or choose **Settings…** from its menu. The window previews your changes as you make them.
 
-Reading settings are stored in profiles. You can keep several, for example for different people or kinds of text. To switch quickly, use the **Profil** submenu of the tray icon.
+Reading settings are stored in profiles. You can keep several, for example for different people or kinds of text. To switch quickly, use the **Profile** submenu of the tray icon.
 
 A profile contains:
 
@@ -64,7 +64,7 @@ A profile contains:
 
 The original look is enlarged as an image. With another font, the app shows the text recognised by OCR, so it may contain typos.
 
-All profiles share one keyboard shortcut.
+All profiles share one keyboard shortcut and one language. The **System default** language is Polish on Polish Windows and English everywhere else.
 
 Settings are stored in `%AppData%\QuickReader\settings.json`.
 
