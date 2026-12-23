@@ -17,6 +17,7 @@ public sealed record AppSettings
     /// <summary>Wartości System.Windows.Input.ModifierKeys i Key; domyślnie Ctrl+Alt+R.</summary>
     public int HotkeyModifiers { get; init; } = 3;
     public int HotkeyKey { get; init; } = 61;
+    public AppLanguage Language { get; init; } = AppLanguage.System;
     public string ActiveProfile { get; init; } = ReadingProfile.DefaultName;
     public IReadOnlyList<ReadingProfile> Profiles { get; init; } = [new ReadingProfile()];
 
@@ -60,7 +61,12 @@ public sealed record AppSettings
         if (profiles.Count == 0) profiles.Add(new ReadingProfile());
 
         var active = profiles.FirstOrDefault(p => SameName(p.Name, ActiveProfile ?? "")) ?? profiles[0];
-        return this with { Profiles = profiles, ActiveProfile = active.Name };
+        return this with
+        {
+            Profiles = profiles,
+            ActiveProfile = active.Name,
+            Language = Enum.IsDefined(Language) ? Language : AppLanguage.System,
+        };
     }
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
